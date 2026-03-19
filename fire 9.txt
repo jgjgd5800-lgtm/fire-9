@@ -1,0 +1,735 @@
+-- تحميل Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- نافذة
+local Window = Rayfield:CreateWindow({
+    Name = "مطور سكربت نار",
+    LoadingTitle = "مطور نار",
+    LoadingSubtitle = "by You",
+    ConfigurationSaving = {Enabled = false}
+})
+
+local args = {
+"RolePlayName",
+"تم تفعيل سكربت مطور نار"
+}
+game:GetService("ReplicatedStorage"):WaitForChild("RE"):WaitForChild("1RPNam1eTex1t"):FireServer(unpack(args))
+local args = {
+"PickingRPNameColor",
+Color3.fromRGB(100, 200, 255)
+}
+game:GetService("ReplicatedStorage"):WaitForChild("RE"):WaitForChild("1RPNam1eColo1r"):FireServer(unpack(args))
+local args = {
+"RolePlayBio",
+"تم تسويت سكربت ب واسطته مطور مركز الالكترونات"
+}
+game:GetService("ReplicatedStorage"):WaitForChild("RE"):WaitForChild("1RPNam1eTex1t"):FireServer(unpack(args))
+
+-- تبويب
+local Tab = Window:CreateTab("🚢 سفينه", 4483362458)
+
+-- متغيرات
+local ship = nil
+local base = nil
+local bodyVelocity = nil
+local bodyGyro = nil
+local speed = 30
+
+-- إنشاء السفينة
+local function SpawnShip()
+    if ship then ship:Destroy() end
+
+    ship = Instance.new("Model", workspace)
+    ship.Name = "BigShip"
+
+    base = Instance.new("Part")
+    base.Size = Vector3.new(120, 10, 40)
+    base.Position = workspace.CurrentCamera.CFrame.Position + Vector3.new(0, 10, 0)
+    base.Anchored = false
+    base.BrickColor = BrickColor.new("Brown")
+    base.Parent = ship
+
+    bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(1e6, 0, 1e6)
+    bodyVelocity.Velocity = Vector3.new(0, 0, speed)
+    bodyVelocity.Parent = base
+
+    bodyGyro = Instance.new("BodyGyro")
+    bodyGyro.MaxTorque = Vector3.new(1e6, 1e6, 1e6)
+    bodyGyro.CFrame = base.CFrame
+    bodyGyro.Parent = base
+
+    local tower = Instance.new("Part")
+    tower.Size = Vector3.new(30, 25, 30)
+    tower.Position = base.Position + Vector3.new(0, 20, 0)
+    tower.Anchored = false
+    tower.BrickColor = BrickColor.new("Dark stone grey")
+    tower.Parent = ship
+
+    local weld = Instance.new("WeldConstraint")
+    weld.Part0 = base
+    weld.Part1 = tower
+    weld.Parent = base
+end
+
+-- تحقق إذا السفينة موجودة
+local function CheckShip()
+    if not base then
+        Rayfield:Notify({
+            Title = "Error",
+            Content = "Spawn Ship اول شي",
+            Duration = 3
+        })
+        return false
+    end
+    return true
+end
+
+-- زر Spawn
+Tab:CreateButton({
+    Name = "🚢 Spawn Ship",
+    Callback = function()
+        SpawnShip()
+    end
+})
+
+-- تشغيل الحركة
+Tab:CreateButton({
+    Name = "▶️ Start",
+    Callback = function()
+        if CheckShip() then
+            bodyVelocity.Velocity = Vector3.new(0, 0, speed)
+        end
+    end
+})
+
+-- إيقاف
+Tab:CreateButton({
+    Name = "⏹ Stop",
+    Callback = function()
+        if CheckShip() then
+            bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        end
+    end
+})
+
+-- زيادة سرعة
+Tab:CreateButton({
+    Name = "⚡ Speed Boost",
+    Callback = function()
+        if CheckShip() then
+            speed = speed + 20
+            bodyVelocity.Velocity = Vector3.new(0, 0, speed)
+        end
+    end
+})
+
+-- سلايدر سرعة
+Tab:CreateSlider({
+    Name = "⚙️ Speed Control",
+    Range = {0, 150},
+    Increment = 5,
+    CurrentValue = 30,
+    Callback = function(Value)
+        speed = Value
+        if bodyVelocity then
+            bodyVelocity.Velocity = Vector3.new(0, 0, speed)
+        end
+    end
+})
+
+-- دوران السفينة
+Tab:CreateButton({
+    Name = "🔄 Spin Ship",
+    Callback = function()
+        if CheckShip() then
+            bodyGyro.CFrame = base.CFrame * CFrame.Angles(0, math.rad(180), 0)
+        end
+    end
+})
+
+-- حذف السفينة
+Tab:CreateButton({
+    Name = "🗑 Delete",
+    Callback = function()
+        if ship then
+            ship:Destroy()
+            ship = nil
+            base = nil
+        end
+    end
+})
+
+-- تثبيت (No flip)
+Tab:CreateToggle({
+    Name = "🛡 Anti Flip",
+    CurrentValue = true,
+    Callback = function(Value)
+        if bodyGyro then
+            if Value then
+                bodyGyro.MaxTorque = Vector3.new(1e6, 1e6, 1e6)
+            else
+                bodyGyro.MaxTorque = Vector3.new(0, 0, 0)
+            end
+        end
+    end
+})
+
+local Tab = Window:CreateTab("نووي☠️", 4483362458)
+
+-- زر
+Tab:CreateButton({
+    Name = "☢️ قنبله",
+    Callback = function()
+
+        -- إشعار
+        Rayfield:Notify({
+            Title = "⚠️ WARNING",
+            Content = "NUKE ACTIVATED!",
+            Duration = 5
+        })
+
+        local Players = game:GetService("Players")
+
+        -- تجميد اللاعبين
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                plr.Character.HumanoidRootPart.Anchored = true
+            end
+        end
+
+        -- صوت إنذار
+        local siren = Instance.new("Sound", workspace)
+        siren.SoundId = "rbxassetid://9118828563"
+        siren.Volume = 5
+        siren:Play()
+
+        -- عد تنازلي
+        for i = 10,1,-1 do
+            Rayfield:Notify({
+                Title = "☢️ NUKE",
+                Content = "Detonation in "..i,
+                Duration = 1
+            })
+            wait(1)
+        end
+
+        -- اهتزاز الشاشة
+        spawn(function()
+            local cam = workspace.CurrentCamera
+            for i = 1,30 do
+                cam.CFrame = cam.CFrame * CFrame.new(
+                    math.random(-2,2)/10,
+                    math.random(-2,2)/10,
+                    math.random(-2,2)/10
+                )
+                wait(0.03)
+            end
+        end)
+
+        -- فلاش نووي قوي
+        local flash = Instance.new("Part", workspace)
+        flash.Size = Vector3.new(1000,1000,1000)
+        flash.Anchored = true
+        flash.CanCollide = false
+        flash.Material = Enum.Material.Neon
+        flash.Color = Color3.new(1,1,1)
+        flash.Position = workspace.CurrentCamera.CFrame.Position
+
+        -- صوت انفجار
+        local boom = Instance.new("Sound", workspace)
+        boom.SoundId = "rbxassetid://138186576"
+        boom.Volume = 10
+        boom:Play()
+
+        wait(0.3)
+
+        -- قتل الكل + طرد
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr.Character and plr.Character:FindFirstChild("Humanoid") then
+                plr.Character.Humanoid.Health = 0
+            end
+
+            -- طرد (اختياري)
+            pcall(function()
+                plr:Kick("☢️ You were nuked")
+            end)
+        end
+
+        -- حذف الفلاش
+        wait(2)
+        flash:Destroy()
+
+    end
+})
+
+local Tab = Window:CreateTab("💥 Chaos", 4483362458)
+
+-- متغيرات
+local running = false
+
+-- تشغيل النظام
+Tab:CreateButton({
+    Name = "▶️ Start Chaos",
+    Callback = function()
+        if running then return end
+        running = true
+
+        -- إيقاف بعد 10 ثواني
+        task.spawn(function()
+            wait(10)
+            running = false
+        end)
+
+        -- سباون تدريجي
+        task.spawn(function()
+            while running do
+                for i = 1, 100 do
+                    local p = Instance.new("Part")
+                    p.Size = Vector3.new(2,2,2)
+                    p.Position = Vector3.new(math.random(-300,300), math.random(20,200), math.random(-300,300))
+                    p.Anchored = false
+                    p.Parent = workspace
+                end
+                task.wait(0.2)
+            end
+        end)
+
+        -- حركة عشوائية
+        task.spawn(function()
+            while running do
+                for _, v in pairs(workspace:GetChildren()) do
+                    if v:IsA("Part") then
+                        v.Velocity = Vector3.new(
+                            math.random(-100,100),
+                            math.random(0,100),
+                            math.random(-100,100)
+                        )
+                    end
+                end
+                task.wait(0.1)
+            end
+        end)
+    end
+})
+
+-- زر إيقاف
+Tab:CreateButton({
+    Name = "⛔ Stop Chaos",
+    Callback = function()
+        running = false
+    end
+})
+
+-- سلايدر للتحكم بالسرعة
+local speed = 100
+
+Tab:CreateSlider({
+    Name = "⚡ Velocity Power",
+    Range = {10, 300},
+    Increment = 10,
+    Suffix = "Power",
+    CurrentValue = 100,
+    Callback = function(Value)
+        speed = Value
+    end
+})
+
+local Tab = Window:CreateTab("😈 Attach System", 4483362458)
+
+--------------------------------------------------
+-- متغيرات
+--------------------------------------------------
+local enabled = false
+local flyPower = 150
+
+--------------------------------------------------
+-- الوظيفة الأساسية
+--------------------------------------------------
+local function attachPartsToPlayer(character)
+    local root = character:WaitForChild("HumanoidRootPart")
+
+    for i = 1, 30 do
+        local part = Instance.new("Part")
+        part.Size = Vector3.new(4, 4, 1)
+        part.Position = root.Position + Vector3.new(
+            math.random(-10,10),
+            math.random(5,15),
+            math.random(-10,10)
+        )
+        part.Anchored = false
+        part.Parent = workspace
+
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = root
+        weld.Part1 = part
+        weld.Parent = part
+    end
+
+    local bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.Velocity = Vector3.new(0, flyPower, 0)
+    bodyVelocity.MaxForce = Vector3.new(999999,999999,999999)
+    bodyVelocity.Parent = root
+
+    task.wait(5)
+    bodyVelocity:Destroy()
+end
+
+--------------------------------------------------
+-- ربط اللاعبين
+--------------------------------------------------
+local function setupPlayers()
+    for _, player in pairs(Players:GetPlayers()) do
+        player.CharacterAdded:Connect(function(character)
+            if enabled then
+                task.wait(2)
+                attachPartsToPlayer(character)
+            end
+        end)
+    end
+
+    Players.PlayerAdded:Connect(function(player)
+        player.CharacterAdded:Connect(function(character)
+            if enabled then
+                task.wait(2)
+                attachPartsToPlayer(character)
+            end
+        end)
+    end)
+end
+
+--------------------------------------------------
+-- Toggle تشغيل
+--------------------------------------------------
+Tab:CreateToggle({
+    Name = "😈 Auto Attach + Fly",
+    CurrentValue = false,
+    Callback = function(Value)
+        enabled = Value
+        if Value then
+            setupPlayers()
+        end
+    end
+})
+
+--------------------------------------------------
+-- زر تطبيق فوري
+--------------------------------------------------
+Tab:CreateButton({
+    Name = "⚡ Apply To All Players",
+    Callback = function()
+        for _, player in pairs(Players:GetPlayers()) do
+            if player.Character then
+                attachPartsToPlayer(player.Character)
+            end
+        end
+    end
+})
+
+--------------------------------------------------
+-- سلايدر قوة الطيران
+--------------------------------------------------
+Tab:CreateSlider({
+    Name = "🚀 Fly Power",
+    Range = {50, 300},
+    Increment = 10,
+    CurrentValue = 150,
+    Callback = function(Value)
+        flyPower = Value
+    end
+})
+
+local Tab = Window:CreateTab("🚗 Car Fly", 4483362458)
+
+--------------------------------------------------
+-- متغيرات
+--------------------------------------------------
+local car = script.Parent
+local primary = car:FindFirstChild("HumanoidRootPart") or car.PrimaryPart
+
+local speed = 0
+local maxSpeed = 200
+local minSpeed = 0
+local enabled = false
+
+local flyForce
+local gyro
+
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+--------------------------------------------------
+-- تشغيل النظام
+--------------------------------------------------
+local function startFly()
+    if not primary then return end
+
+    flyForce = Instance.new("BodyVelocity")
+    flyForce.MaxForce = Vector3.new(999999,999999,999999)
+    flyForce.Velocity = Vector3.new(0,0,0)
+    flyForce.Parent = primary
+
+    gyro = Instance.new("BodyGyro")
+    gyro.MaxTorque = Vector3.new(999999,999999,999999)
+    gyro.CFrame = primary.CFrame
+    gyro.Parent = primary
+
+    -- تحكم بالكيبورد
+    UIS.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed or not enabled then return end
+
+        if input.KeyCode == Enum.KeyCode.W then
+            speed = math.clamp(speed + 20, minSpeed, maxSpeed)
+
+        elseif input.KeyCode == Enum.KeyCode.S then
+            speed = math.clamp(speed - 20, minSpeed, maxSpeed)
+
+        elseif input.KeyCode == Enum.KeyCode.Space then
+            primary.Velocity = Vector3.new(0, 100, 0)
+
+        elseif input.KeyCode == Enum.KeyCode.LeftControl then
+            primary.Velocity = Vector3.new(0, -100, 0)
+        end
+    end)
+
+    -- حركة مستمرة
+    RunService.Heartbeat:Connect(function()
+        if enabled and primary then
+            flyForce.Velocity = primary.CFrame.LookVector * speed
+            gyro.CFrame = primary.CFrame
+        end
+    end)
+end
+
+--------------------------------------------------
+-- إيقاف
+--------------------------------------------------
+local function stopFly()
+    if flyForce then flyForce:Destroy() end
+    if gyro then gyro:Destroy() end
+    speed = 0
+end
+
+--------------------------------------------------
+-- Toggle
+--------------------------------------------------
+Tab:CreateToggle({
+    Name = "🚗 Enable Flying Car",
+    CurrentValue = false,
+    Callback = function(Value)
+        enabled = Value
+        if Value then
+            startFly()
+        else
+            stopFly()
+        end
+    end
+})
+
+--------------------------------------------------
+-- سلايدر السرعة القصوى
+--------------------------------------------------
+Tab:CreateSlider({
+    Name = "⚡ Max Speed",
+    Range = {50, 400},
+    Increment = 10,
+    CurrentValue = 200,
+    Callback = function(Value)
+        maxSpeed = Value
+    end
+})
+
+--------------------------------------------------
+-- زر إيقاف فوري
+--------------------------------------------------
+Tab:CreateButton({
+    Name = "⛔ Stop Car",
+    Callback = function()
+        enabled = false
+        stopFly()
+    end
+})
+
+local Tab = Window:CreateTab("🌈 Rainbow", 4483362458)
+
+--------------------------------------------------
+-- متغيرات
+--------------------------------------------------
+local enabled = false
+local speed = 0.5
+
+local Players = game:GetService("Players")
+
+--------------------------------------------------
+-- دالة اللون
+--------------------------------------------------
+local function rainbowColor()
+    return Color3.fromHSV((tick() * speed) % 1, 1, 1)
+end
+
+--------------------------------------------------
+-- تطبيق اللون على اللاعب
+--------------------------------------------------
+local function applyRainbow(character)
+    local humanoid = character:WaitForChild("Humanoid")
+
+    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.Viewer
+
+    task.spawn(function()
+        while enabled and character.Parent do
+            local color = rainbowColor()
+
+            for _, v in pairs(character:GetDescendants()) do
+                if v:IsA("BasePart") then
+                    v.Color = color
+                end
+            end
+
+            task.wait(0.1)
+        end
+    end)
+end
+
+--------------------------------------------------
+-- ربط اللاعبين
+--------------------------------------------------
+local function setupPlayers()
+    for _, player in pairs(Players:GetPlayers()) do
+        player.CharacterAdded:Connect(function(char)
+            if enabled then
+                task.wait(1)
+                applyRainbow(char)
+            end
+        end)
+
+        if player.Character and enabled then
+            applyRainbow(player.Character)
+        end
+    end
+
+    Players.PlayerAdded:Connect(function(player)
+        player.CharacterAdded:Connect(function(char)
+            if enabled then
+                task.wait(1)
+                applyRainbow(char)
+            end
+        end)
+    end)
+end
+
+--------------------------------------------------
+-- Toggle
+--------------------------------------------------
+Tab:CreateToggle({
+    Name = "🌈 Enable Rainbow Players",
+    CurrentValue = false,
+    Callback = function(Value)
+        enabled = Value
+        if Value then
+            setupPlayers()
+
+            -- تطبيق فوري على الموجودين
+            for _, player in pairs(Players:GetPlayers()) do
+                if player.Character then
+                    applyRainbow(player.Character)
+                end
+            end
+        end
+    end
+})
+
+--------------------------------------------------
+-- سلايدر سرعة اللون
+--------------------------------------------------
+Tab:CreateSlider({
+    Name = "⚡ Rainbow Speed",
+    Range = {1, 10},
+    Increment = 1,
+    CurrentValue = 5,
+    Callback = function(Value)
+        speed = Value / 10
+    end
+})
+
+local Tab = Window:CreateTab("🤗 Hug", 4483362458)
+
+--------------------------------------------------
+-- متغيرات
+--------------------------------------------------
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+local HugEvent = game.ReplicatedStorage:WaitForChild("HugEvent")
+
+local selectedPlayer = nil
+
+--------------------------------------------------
+-- قائمة اللاعبين
+--------------------------------------------------
+local function getPlayerNames()
+    local list = {}
+    for _, p in pairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then
+            table.insert(list, p.Name)
+        end
+    end
+    return list
+end
+
+local Dropdown = Tab:CreateDropdown({
+    Name = "👤 Select Player",
+    Options = getPlayerNames(),
+    CurrentOption = {},
+    Callback = function(Value)
+        selectedPlayer = Players:FindFirstChild(Value[1])
+    end
+})
+
+-- تحديث القائمة
+Players.PlayerAdded:Connect(function()
+    Dropdown:Refresh(getPlayerNames(), true)
+end)
+
+Players.PlayerRemoving:Connect(function()
+    Dropdown:Refresh(getPlayerNames(), true)
+end)
+
+--------------------------------------------------
+-- زر Hug
+--------------------------------------------------
+Tab:CreateButton({
+    Name = "🤗 Hug Player",
+    Callback = function()
+        if selectedPlayer then
+            HugEvent:FireServer(selectedPlayer)
+        else
+            Rayfield:Notify({
+                Title = "Error",
+                Content = "اختر لاعب اول!",
+                Duration = 3
+            })
+        end
+    end
+})
+
+--------------------------------------------------
+-- زر Hug عشوائي
+--------------------------------------------------
+Tab:CreateButton({
+    Name = "🎲 Hug Random Player",
+    Callback = function()
+        local players = Players:GetPlayers()
+        local valid = {}
+
+        for _, p in pairs(players) do
+            if p ~= LocalPlayer then
+                table.insert(valid, p)
+            end
+        end
+
+        if #valid > 0 then
+            local randomPlayer = valid[math.random(1, #valid)]
+            HugEvent:FireServer(randomPlayer)
+        end
+    end
+})
